@@ -1,7 +1,5 @@
 package com.asql.core;
 
-import com.asql.core.util.JavaVm;
-
 public class Command {
 
     public int    type1      = -1;

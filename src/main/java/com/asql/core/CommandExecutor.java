@@ -1,15 +1,16 @@
 package com.asql.core;
 
 import static com.asql.core.CMDType.*;
+import static java.sql.Types.*;
 
 import com.asql.core.io.CommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.JavaVm;
-import com.asql.core.util.TextUtils;
+
 import java.io.*;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.Vector;
+
+import oracle.jdbc.driver.OracleTypes;
 import sun.misc.Signal;
 import sun.misc.SignalHandler;
 
@@ -142,7 +143,7 @@ public abstract class CommandExecutor extends SQLExecutor {
                 InputStream stream;
 
                 switch (rowCache.getColumnType(j)) {
-                    case -1:
+                    case LONGVARCHAR:
                         reader = rs.getCharacterStream(j);
                         if (reader == null) {
                             break;
@@ -155,7 +156,7 @@ public abstract class CommandExecutor extends SQLExecutor {
                             reader.close();
                         } catch (IOException e) {
                         }
-                    case -4:
+                    case LONGVARBINARY:
                         stream = rs.getBinaryStream(j);
                         if (stream == null) {
                             break;
@@ -168,7 +169,7 @@ public abstract class CommandExecutor extends SQLExecutor {
                             stream.close();
                         } catch (IOException localIOException2) {
                         }
-                    case 2005:
+                    case CLOB:
                         Clob clob = rs.getClob(j);
                         if (clob == null) {
                             break;
@@ -185,7 +186,7 @@ public abstract class CommandExecutor extends SQLExecutor {
                             reader.close();
                         } catch (IOException localIOException3) {
                         }
-                    case 2004:
+                    case BLOB:
                         Blob blob = rs.getBlob(j);
                         if (blob == null) {
                             break;
@@ -202,8 +203,8 @@ public abstract class CommandExecutor extends SQLExecutor {
                             stream.close();
                         } catch (IOException localIOException4) {
                         }
-                    case 1:
-                    case 12:
+                    case CHAR:
+                    case VARCHAR:
                         reader = rs.getCharacterStream(j);
                         if (reader == null) {
                             break;
@@ -221,8 +222,8 @@ public abstract class CommandExecutor extends SQLExecutor {
                             reader.close();
                         } catch (IOException localIOException5) {
                         }
-                    case -3:
-                    case -2:
+                    case VARBINARY:
+                    case BINARY:
                         stream = rs.getAsciiStream(j);
                         if (stream == null) {
                             break;
@@ -240,41 +241,41 @@ public abstract class CommandExecutor extends SQLExecutor {
                             stream.close();
                         } catch (IOException localIOException6) {
                         }
-                    case 91:
+                    case DATE:
                         value = rs.getDate(j);
                         break;
-                    case 92:
+                    case TIME:
                         value = rs.getTime(j);
                         break;
-                    case -102:
-                    case -101:
-                    case 93:
+                    case OracleTypes.TIMESTAMPLTZ:
+                    case OracleTypes.TIMESTAMPTZ:
+                    case TIMESTAMP:
                         value = rs.getTimestamp(j);
                         break;
-                    case -7:
-                    case -6:
-                    case -5:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 16:
+                    case BIT:
+                    case TINYINT:
+                    case BIGINT:
+                    case NUMERIC:
+                    case DECIMAL:
+                    case INTEGER:
+                    case SMALLINT:
+                    case FLOAT:
+                    case REAL:
+                    case DOUBLE:
+                    case BOOLEAN:
                         value = rs.getObject(j);
                         break;
-                    case -14:
-                    case -13:
-                    case -10:
-                    case 0:
-                    case 70:
-                    case 1111:
-                    case 2000:
-                    case 2001:
-                    case 2002:
-                    case 2003:
-                    case 2006:
+                    case OracleTypes.ROWID: // 非标准类型，需根据实际情况处理
+                    case OracleTypes.BFILE: // 非标准类型，需根据实际情况处理
+                    case OracleTypes.CURSOR: // 可能对应 CURSOR 类型，需确认
+                    case NULL:
+                    case DATALINK:
+                    case OTHER:
+                    case JAVA_OBJECT:
+                    case DISTINCT:
+                    case STRUCT:
+                    case ARRAY:
+                    case REF:
                         value = "N/A";
                         break;
                     default:
@@ -1159,8 +1160,8 @@ public abstract class CommandExecutor extends SQLExecutor {
                         }
                         paramBufferedWriter.write(localSimpleDateFormat3.format(localTimestamp));
                         break;
-                    case 0:
-                    case 70:
+                    case NULL:
+                    case DATALINK:
                     case 1111:
                     case 2000:
                     case 2001:

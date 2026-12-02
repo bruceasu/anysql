@@ -1,6 +1,5 @@
 package com.asql.core;
 
-import com.asql.core.log.CommandLog;
 import java.sql.*;
 
 public class SQLExecutor {

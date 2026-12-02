@@ -30,9 +30,9 @@ import static com.asql.oracle.invoker.OracleORAFunction.*;
 
 import com.asql.core.*;
 import com.asql.core.io.InputCommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.DateOperator;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.DateOperator;
+import com.asql.core.TextUtils;
 import com.asql.oracle.OracleSQLExecutor;
 import java.io.File;
 import java.io.FileInputStream;

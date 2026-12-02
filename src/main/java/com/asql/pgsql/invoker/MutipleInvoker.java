@@ -3,9 +3,9 @@ package com.asql.pgsql.invoker;
 import static com.asql.pgsql.PgSqlCMDType.*;
 
 import com.asql.core.*;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.JavaVm;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.JavaVm;
+import com.asql.core.TextUtils;
 import com.asql.pgsql.PgSqlSQLExecutor;
 import java.io.*;
 import java.sql.*;

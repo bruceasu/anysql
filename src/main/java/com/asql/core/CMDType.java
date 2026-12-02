@@ -1,8 +1,7 @@
 package com.asql.core;
 
 import com.asql.core.io.CommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.TextUtils;
+
 import java.io.IOException;
 import java.util.Vector;
 

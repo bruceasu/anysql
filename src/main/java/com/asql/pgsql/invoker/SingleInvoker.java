@@ -3,15 +3,16 @@ package com.asql.pgsql.invoker;
 import static com.asql.pgsql.PgSqlCMDType.*;
 
 import com.asql.core.*;
-import com.asql.core.log.CommandLog;
-import com.asql.core.log.OutputCommandLog;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.OutputCommandLog;
+import com.asql.core.TextUtils;
 import com.asql.pgsql.PgSqlSQLExecutor;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.*;
+import java.util.Properties;
+import java.util.Vector;
 
 /**
  *
@@ -22,114 +23,6 @@ public class SingleInvoker implements ModuleInvoker {
     PgSqlSQLExecutor executor;
     CommandLog out;
     CMDType cmdType;
-    public static final Map<Integer, String> DESC_SQLS = new HashMap<Integer, String>() {{
-        put(0, "SELECT /* AnySQL D0 */  "
-                + " USER OWNER,OBJECT_NAME,OBJECT_TYPE FROM USER_OBJECTS "
-                + "WHERE OBJECT_NAME=:P_NAME AND "
-                + "  OBJECT_TYPE IN ('TABLE','VIEW','PACKAGE','PROCEDURE', "
-                + "'FUNCTION','CLUSTER')");
-
-        put(1, "SELECT /* AnySQL D1 */ "
-                + " OWNER,OBJECT_NAME,OBJECT_TYPE FROM ALL_OBJECTS "
-                + "WHERE UPPER(OWNER) = :P_OWNER AND OBJECT_NAME=:P_NAME AND "
-                + "  OBJECT_TYPE IN ('TABLE','VIEW','PACKAGE','PROCEDURE',"
-                + "'FUNCTION','CLUSTER')");
-
-        put(2, "SELECT /* AnySQL D2 */ O.OWNER,O.OBJECT_NAME,O.OBJECT_TYPE "
-                + " FROM  ALL_OBJECTS O "
-                + " WHERE (OWNER,OBJECT_NAME) "
-                + "   IN (SELECT TABLE_OWNER,TABLE_NAME FROM USER_SYNONYMS "
-                + "       WHERE SYNONYM_NAME=:P_NAME AND "
-                + "       DB_LINK IS NULL) "
-                + "   AND O.OBJECT_TYPE IN ('TABLE','VIEW','PACKAGE', "
-                + "      'PROCEDURE','FUNCTION','CLUSTER')");
-
-        put(3, "SELECT /* AnySQL D3 */ O.OWNER,O.OBJECT_NAME,O.OBJECT_TYPE "
-                + " FROM  ALL_OBJECTS O "
-                + " WHERE (OWNER,OBJECT_NAME)  "
-                + "   IN (SELECT TABLE_OWNER,TABLE_NAME FROM ALL_SYNONYMS "
-                + "       WHERE OWNER = :P_OWNER AND SYNONYM_NAME=:P_NAME AND "
-                + "       DB_LINK IS NULL) "
-                + "   AND O.OBJECT_TYPE IN ('TABLE','VIEW','PACKAGE', "
-                + "       'PROCEDURE','FUNCTION','CLUSTER')");
-
-        put(4, "SELECT /* AnySQL D4 */ O.OWNER,O.OBJECT_NAME,O.OBJECT_TYPE "
-                + " FROM  ALL_OBJECTS O "
-                + " WHERE (OWNER,OBJECT_NAME) "
-                + "   IN (SELECT TABLE_OWNER,TABLE_NAME FROM ALL_SYNONYMS "
-                + "       WHERE OWNER = 'PUBLIC' AND SYNONYM_NAME=:P_NAME AND "
-                + "       DB_LINK IS NULL) "
-                + "   AND O.OBJECT_TYPE IN ('TABLE','VIEW','PACKAGE', "
-                + "      'PROCEDURE','FUNCTION','CLUSTER')");
-
-        put(5, "select /* AnySQL D5 */ "
-                + "  COLUMN_ID NO#,COLUMN_NAME NAME, "
-                + "  DECODE(NULLABLE,'N','NOT NULL','') NULLABLE, "
-                + "  (case  "
-                + "     when data_type='CHAR' then data_type||'('||data_length||')' "
-                + "     when data_type='VARCHAR' then data_type||'('||data_length||')' "
-                + "     when data_type='VARCHAR2' then data_type||'('||data_length||')' "
-                + "     when data_type='NCHAR' then data_type||'('||data_length||')' "
-                + "     when data_type='NVARCHAR' then data_type||'('||data_length||')' "
-                + "     when data_type='NVARCHAR2' then data_type||'('||data_length||')' "
-                + "     when data_type='RAW' then data_type||'('||data_length||')' "
-                + "     when data_type='NUMBER' then "
-                + "        ( "
-                + "           case "
-                + "              when data_scale is null and data_precision is null then 'NUMBER' "
-                + "              when data_scale <> 0  then 'NUMBER('||NVL(DATA_PRECISION,38)||','||DATA_SCALE||')' "
-                + "             else 'NUMBER('||NVL(DATA_PRECISION,38)||')' "
-                + "           end "
-                + "        ) "
-                + "     else"
-                + "        ( case "
-                + "            when data_type_owner is not null then data_type_owner||'.'||data_type "
-                + "             else data_type "
-                + "          end ) "
-                + "   end) TYPE --,(case when default_length>0 then 'Default' else null end) \"Default\"  "
-                + "   from all_tab_columns "
-                + "   where UPPER(owner)=:P_OWNER AND TABLE_NAME=:P_NAME "
-                + "   order by 1");
-
-        put(6, "SELECT /* AnySQL D6 */ "
-                + "   OBJECT_NAME||'('||NVL(OVERLOAD,-1)||')' NAME "
-                + "   ,RPAD(' ',2*NVL(DATA_LEVEL,0),' ')||NVL(NVL(ARGUMENT_NAME,DATA_TYPE),'@return') ARG,IN_OUT, "
-                + "  (case "
-                + "     when pls_type is not null then pls_type "
-                + "     when type_subname is not null then decode(package_name,type_name,'','.'||type_name)||type_subname "
-                + "      else data_type "
-                + "   end) TYPE --,(case when default_length>0 then 'Default' else null end) \"Default\" "
-                + " FROM ALL_ARGUMENTS "
-                + " WHERE UPPER(OWNER)=:P_OWNER AND PACKAGE_NAME=:P_NAME "
-                + "  ORDER BY 1,OVERLOAD,SEQUENCE,POSITION");
-
-        put(7, "SELECT /* AnySQL D7 */ "
-                + "   RPAD('  ',2*NVL(DATA_LEVEL,0),' ')||NVL(ARGUMENT_NAME,'@return') NAME,IN_OUT, "
-                + "  (case "
-                + "     when pls_type is not null then pls_type "
-                + "     when type_subname is not null then type_name||'.'||type_subname "
-                + "      else data_type "
-                + "   end) TYPE --,(case when default_length>0 then 'Default' else null end) \"Default\""
-                + " FROM ALL_ARGUMENTS "
-                + " WHERE PACKAGE_NAME IS NULL AND UPPER(OWNER)=:P_OWNER "
-                + "   AND OBJECT_NAME=:P_NAME ORDER BY POSITION");
-
-        put(8, "SELECT  /* AnySQL */  /*+ RULE */ "
-                + "    DECODE(C.COLUMN_POSITION,1,I.INDEX_TYPE,'') TYPE, "
-                + "    DECODE(C.COLUMN_POSITION,1,I.UNIQUENESS,'') ISUNQ, "
-                + "    DECODE(C.COLUMN_POSITION,1,C.INDEX_NAME,'') INDEX_NAME, "
-                + "    C.COLUMN_POSITION NO#,C.COLUMN_NAME, C.DESCEND  "
-                + "  FROM ALL_IND_COLUMNS C, ALL_INDEXES I "
-                + "  WHERE C.INDEX_OWNER=I.OWNER AND C.INDEX_NAME=I.INDEX_NAME "
-                + "    AND I.TABLE_NAME=:P_NAME AND I.TABLE_OWNER=:P_OWNER "
-                + "  ORDER BY C.INDEX_NAME,C.COLUMN_POSITION "
-                + "");
-
-        put(9, "SELECT  /* AnySQL */  /*+ RULE */ "
-                + "    PARTITIONED,AVG_ROW_LEN,NUM_ROWS,BLOCKS,EMPTY_BLOCKS "
-                + "  FROM DBA_TABLES T  "
-                + "  WHERE T.TABLE_NAME=:P_NAME AND UPPER(T.OWNER)=:P_OWNER");
-    }};
 
     public SingleInvoker(PgSqlSQLExecutor executor) {
         this.executor = executor;
@@ -315,62 +208,12 @@ public class SingleInvoker implements ModuleInvoker {
             out.println();
         }
         try {
-
-
             executor.database = DBConnection.getConnection("PGSQL", host, user, password, dbProp);
             executor.database.setAutoCommit(false);
             executor.autoCommit = executor.database.getAutoCommit();
             out.println("database connected.");
         } catch (SQLException localSQLException2) {
             out.print(localSQLException2);
-        }
-        try {
-            prepareDescSQL(executor.isConnected());
-        } catch (SQLException localSQLException3) {
-            out.print(localSQLException3);
-        }
-
-    }
-
-    void prepareDescSQL(boolean initial)
-            throws SQLException {
-        if (initial) {
-            if (executor.descSqls[0] == null)
-                executor.descSqls[0] = executor.prepareStatement(executor.database, DESC_SQLS.get(0), executor.sysVariable);
-            if (executor.descSqls[1] == null)
-                executor.descSqls[1] = executor.prepareStatement(executor.database,  DESC_SQLS.get(1), executor.sysVariable);
-            if (executor.descSqls[2] == null)
-                executor.descSqls[2] = executor.prepareStatement(executor.database,  DESC_SQLS.get(2), executor.sysVariable);
-            if (executor.descSqls[3] == null)
-                executor.descSqls[3] = executor.prepareStatement(executor.database,  DESC_SQLS.get(3), executor.sysVariable);
-            if (executor.descSqls[4] == null)
-                executor.descSqls[4] = executor.prepareStatement(executor.database,  DESC_SQLS.get(4), executor.sysVariable);
-            if (executor.descSqls[5] == null)
-                executor.descSqls[5] = executor.prepareStatement(executor.database,  DESC_SQLS.get(5), executor.sysVariable);
-            if (executor.descSqls[6] == null)
-                executor.descSqls[6] = executor.prepareStatement(executor.database,  DESC_SQLS.get(6), executor.sysVariable);
-            if (executor.descSqls[7] == null)
-                executor.descSqls[7] = executor.prepareStatement(executor.database,  DESC_SQLS.get(7), executor.sysVariable);
-            if (executor.descSqls[8] == null)
-                executor.descSqls[8] = executor.prepareStatement(executor.database,  DESC_SQLS.get(8), executor.sysVariable);
-            if (executor.descSqls[9] == null)
-                executor.descSqls[9] = executor.prepareStatement(executor.database,  DESC_SQLS.get(9), executor.sysVariable);
-        } else {
-            for (int i = 0; i < executor.descSqls.length; i++) {
-                if (executor.descSqls[i] == null)
-                    continue;
-                executor.descSqls[i].close();
-            }
-            executor.descSqls[0] = null;
-            executor.descSqls[1] = null;
-            executor.descSqls[2] = null;
-            executor.descSqls[3] = null;
-            executor.descSqls[4] = null;
-            executor.descSqls[5] = null;
-            executor.descSqls[6] = null;
-            executor.descSqls[7] = null;
-            executor.descSqls[8] = null;
-            executor.descSqls[9] = null;
         }
     }
 

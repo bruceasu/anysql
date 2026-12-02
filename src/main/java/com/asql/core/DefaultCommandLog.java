@@ -1,6 +1,4 @@
-package com.asql.core.log;
-
-import com.asql.core.CommandExecutor;
+package com.asql.core;
 
 public class DefaultCommandLog extends OutputCommandLog {
   public DefaultCommandLog(CommandExecutor paramCommandExecutor) {

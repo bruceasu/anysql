@@ -27,7 +27,7 @@ import com.asql.core.CMDType;
 import com.asql.core.Command;
 import com.asql.core.DBRowCache;
 import com.asql.core.ModuleInvoker;
-import com.asql.core.log.CommandLog;
+import com.asql.core.CommandLog;
 import com.asql.oracle.OracleSQLExecutor;
 
 /**

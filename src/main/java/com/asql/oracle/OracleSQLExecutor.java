@@ -18,15 +18,17 @@ import static com.asql.core.CMDType.SQL_DML;
 import static com.asql.core.CMDType.SQL_QUERY;
 import static com.asql.core.CMDType.SQL_SCRIPT;
 import static com.asql.core.CMDType.UNKNOWN_COMMAND;
-import static com.asql.oracle.OracleCMDType.*;
+import static java.sql.Types.*;
+import static java.sql.Types.REF;
 
 import com.asql.core.*;
 import com.asql.core.io.CommandReader;
-import com.asql.core.io.InputCommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.JavaVm;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.JavaVm;
+import com.asql.core.TextUtils;
 import com.asql.oracle.invoker.*;
+import oracle.jdbc.driver.OracleTypes;
+
 import java.io.*;
 import java.math.BigInteger;
 import java.sql.*;
@@ -253,125 +255,111 @@ public class OracleSQLExecutor extends DefaultSQLExecutor {
                 Object localObject3;
                 Object localObject4;
                 switch (rowCache.getColumnType(j)) {
-                    case -1:
+                    case LONGVARCHAR:
                         localObject2 = rs.getCharacterStream(j);
-                        if (localObject2 == null)
-                            break;
+                        if (localObject2 == null) { break; }
                         try {
                             m = ((Reader) localObject2).read(arrayOfChar2);
-                            if (m > 0)
-                                localObject1 = String.valueOf(arrayOfChar2, 0, m);
+                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar2, 0, m); }
                             ((Reader) localObject2).close();
                         } catch (IOException localIOException1) {
                         }
-                    case -4:
+                    case LONGVARBINARY:
                         InputStream localInputStream1 = rs.getBinaryStream(j);
-                        if (localInputStream1 == null)
-                            break;
+                        if (localInputStream1 == null) { break; }
                         try {
                             m = localInputStream1.read(arrayOfByte2);
-                            if (m > 0)
-                                localObject1 = new String(arrayOfByte2, 0, m);
+                            if (m > 0) { localObject1 = new String(arrayOfByte2, 0, m); }
                             localInputStream1.close();
                         } catch (IOException localIOException2) {
                         }
-                    case 2005:
+                    case CLOB:
                         Clob localClob = rs.getClob(j);
-                        if (localClob == null)
-                            break;
+                        if (localClob == null) { break; }
                         localObject3 = localClob.getCharacterStream();
-                        if (localObject3 == null)
-                            break;
+                        if (localObject3 == null) { break; }
                         try {
                             m = ((Reader) localObject3).read(arrayOfChar2);
-                            if (m > 0)
-                                localObject1 = String.valueOf(arrayOfChar2, 0, m);
+                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar2, 0, m); }
                             ((Reader) localObject3).close();
                         } catch (IOException localIOException3) {
                         }
-                    case 2004:
+                    case BLOB:
                         localObject3 = rs.getBlob(j);
-                        if (localObject3 == null)
-                            break;
+                        if (localObject3 == null) { break; }
                         localObject4 = ((Blob) localObject3).getBinaryStream();
-                        if (localObject4 == null)
-                            break;
+                        if (localObject4 == null) { break; }
                         try {
                             m = ((InputStream) localObject4).read(arrayOfByte2);
-                            if (m > 0)
-                                localObject1 = new String(arrayOfByte2, 0, m);
+                            if (m > 0) { localObject1 = new String(arrayOfByte2, 0, m); }
                             ((InputStream) localObject4).close();
                         } catch (IOException localIOException4) {
                         }
-                    case 1:
-                    case 12:
+                    case CHAR:
+                    case VARCHAR:
                         localObject4 = rs.getCharacterStream(j);
-                        if (localObject4 == null)
-                            break;
+                        if (localObject4 == null) { break; }
                         try {
                             m = ((Reader) localObject4).read(arrayOfChar1);
-                            if (rowCache.getColumnType(j) == 1)
-                                while ((m > 0) && (arrayOfChar1[(m - 1)] == ' '))
-                                    m--;
-                            if (m > 0)
-                                localObject1 = String.valueOf(arrayOfChar1, 0, m);
+                            if (rowCache.getColumnType(j) == 1) {
+                                while ((m > 0) && (arrayOfChar1[(m - 1)] == ' ')) { m--; }
+                            }
+                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar1, 0, m); }
                             ((Reader) localObject4).close();
                         } catch (IOException localIOException5) {
                         }
-                    case -3:
-                    case -2:
+                    case VARBINARY:
+                    case BINARY:
                         InputStream localInputStream2 = rs.getAsciiStream(j);
-                        if (localInputStream2 == null)
-                            break;
+                        if (localInputStream2 == null) { break; }
                         try {
                             m = localInputStream2.read(arrayOfByte1);
-                            if (rowCache.getColumnType(j) == -2)
-                                while ((m > 0) && (arrayOfByte1[(m - 1)] == 32))
-                                    m--;
-                            if (m > 0)
-                                localObject1 = new String(arrayOfByte1, 0, m);
+                            if (rowCache.getColumnType(j) == -2) {
+                                while ((m > 0) && (arrayOfByte1[(m - 1)] == 32)) { m--; }
+                            }
+                            if (m > 0) { localObject1 = new String(arrayOfByte1, 0, m); }
                             localInputStream2.close();
                         } catch (IOException localIOException6) {
                         }
-                    case 91:
+                    case DATE:
                         try {
                             localObject1 = rs.getTimestamp(j);
                         } catch (Throwable e) {}
                         break;
-                    case 92:
+                    case TIME:
                         try {
                             localObject1 = rs.getTime(j);
                         } catch (Throwable e) {}
                         break;
-                    case -102:
-                    case -101:
-                    case 93:
+                    case OracleTypes.TIMESTAMPLTZ:
+                    case OracleTypes.TIMESTAMPTZ:
+                    case TIMESTAMP:
                         localObject1 = rs.getTimestamp(j);
                         break;
-                    case -7:
-                    case -6:
-                    case -5:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 16:
+                    case BIT:
+                    case TINYINT:
+                    case BIGINT:
+                    case NUMERIC:
+                    case DECIMAL:
+                    case INTEGER:
+                    case SMALLINT:
+                    case FLOAT:
+                    case REAL:
+                    case DOUBLE:
+                    case BOOLEAN:
                         localObject1 = rs.getObject(j);
                         break;
-                    case -14:
-                    case -13:
-                    case -10:
-                    case 0:
-                    case 70:
-                    case 1111:
-                    case 2000:
-                    case 2001:
-                    case 2002:
-                    case 2003:
-                    case 2006:
+                    case OracleTypes.ROWID: // 非标准类型，需根据实际情况处理
+                    case OracleTypes.BFILE: // 非标准类型，需根据实际情况处理
+                    case OracleTypes.CURSOR: // 可能对应 CURSOR 类型，需确认
+                    case NULL:
+                    case DATALINK:
+                    case OTHER:
+                    case JAVA_OBJECT:
+                    case DISTINCT:
+                    case STRUCT:
+                    case ARRAY:
+                    case REF:
                         localObject1 = "N/A";
                         break;
                     default:

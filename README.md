@@ -1,6 +1,55 @@
-AnySQL Tools
-==========================
+# AnySQL Tools
 
+AnySQL 是 Java SQL 用戶端。全螢幕終端介面（TUI）支援 PostgreSQL 和 MySQL，可在同一個視窗瀏覽資料表、編輯 SQL 和查看結果。下方另附歷史版本的 Oracle 操作手冊。
+
+## 建置與啟動
+
+建置需要 **JDK 25** 和 **Maven**。在專案根目錄執行以下指令，確認 `mvn -v` 顯示 Java 25，再打包並啟動 TUI。執行已打包的 JAR 只需要 Java 25。
+
+```sh
+mvn -v
+mvn package
+java -jar target/anysql-1.1.0-SNAPSHOT.one-jar.jar --tui
+```
+
+如果 Windows 的預設 Java 仍是舊版，或 PowerShell 找不到 `mvn`，可在 Windows Terminal 的 PowerShell 分頁設定目前工作階段的路徑，再執行上方指令。請按 JDK 和 Maven 的實際安裝位置調整。
+
+```powershell
+$env:JAVA_HOME = 'D:\green\jdk-25.0.1+8'
+$env:Path = "$env:JAVA_HOME\bin;D:\green\apache-maven-3.9.9\bin;$env:Path"
+```
+
+介面使用 TamboUI 0.7.0，直接在目前終端內顯示。預設先嘗試 Panama 後端，初始化失敗時再嘗試 JLine 3。要指定 JLine 3，可執行以下指令。
+
+```sh
+java "-Dtamboui.backend=jline3" -jar target/anysql-1.1.0-SNAPSHOT.one-jar.jar --tui
+```
+
+## 連線與第一次查詢
+
+1. 按 **F2** 開啟連線表單，在 **Driver** 選擇資料庫。預設為 PostgreSQL，啟動時加上 `--mysql` 可預選 MySQL。
+2. 在 **Host:port/database** 輸入位址，例如 PostgreSQL 的 `localhost:5432/postgres` 或 MySQL 的 `localhost:3306/appdb`。將範例中的資料庫名稱換成已建立的資料庫，填入使用者名稱和密碼，按 **Enter** 連線。密碼欄會遮蔽輸入。
+3. 在 SQL 編輯器按 **F5** 執行預填的 `SELECT 1;`。要預覽資料表，可在左側物件樹選取資料表或檢視，按 **Enter** 產生 `LIMIT 100` 的查詢，再按 **F5** 執行。
+
+TUI 使用 JDBC，連線預設啟用自動提交（auto-commit）。已在 Windows 以 PostgreSQL 16.4 和 MySQL 8.0.46 實測中文結果對齊、1,001 筆資料分頁，以及取消查詢後重用連線。SQLite 可用於獨立測試通用 SQL，目前 TUI 的連線選項為 PostgreSQL 和 MySQL。
+
+## 快捷鍵
+
+| 按鍵 | 操作 |
+| --- | --- |
+| **F2** / **F6** | 開啟連線表單 / 重新整理物件樹 |
+| **Tab** / **Shift+Tab** | 向前 / 向後切換焦點 |
+| **F5** / **F4** | 執行編輯器內的 SQL / 要求取消目前查詢 |
+| **F7** / **F8** | 回到上一頁 / 讀取下一頁或下一個結果集 |
+| **↑ ↓** / **← →** | 在結果表格內選取資料列 / 欄位 |
+| **Enter** / **Esc** | 在結果表格開啟儲存格完整內容 / 關閉詳情或連線表單 |
+| **F10** | 離開 TUI，並要求取消執行中的查詢 |
+
+每頁最多 500 筆。翻頁會沿用同一次查詢，已讀取的頁面會保留在記憶體中，直至執行新查詢或重新連線。
+
+## 命令列模式
+
+啟動時使用 `--pgsql` 或 `--mysql` 可進入相應的互動命令列，例如 `java -jar target/anysql-1.1.0-SNAPSHOT.one-jar.jar --pgsql`。連線後，在 PostgreSQL 命令列輸入 `DESCRIBE orders` 或 `DESC public."Order Items"`，即可查看欄名、型別、是否允許 NULL 和預設值。
 
 ## 声明
 

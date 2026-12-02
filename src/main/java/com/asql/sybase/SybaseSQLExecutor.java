@@ -3,15 +3,17 @@ package com.asql.sybase;
 import com.asql.core.*;
 import com.asql.core.io.CommandReader;
 import com.asql.core.io.InputCommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.log.OutputCommandLog;
-import com.asql.core.util.DateOperator;
-import com.asql.core.util.JavaVm;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.OutputCommandLog;
+import com.asql.core.DateOperator;
+import com.asql.core.JavaVm;
+import com.asql.core.TextUtils;
 import java.io.*;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.zip.GZIPOutputStream;
+
+import static java.sql.Types.*;
 
 public class SybaseSQLExecutor extends DefaultSQLExecutor {
     private Command lastCommand = null;
@@ -1769,7 +1771,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                 Object localObject1;
                 Object localObject2;
                 switch (arrayOfInt[(m - 1)]) {
-                    case -1:
+                    case LONGVARCHAR:
                         Reader localReader = paramResultSet.getCharacterStream(m);
                         if (localReader == null)
                             break;
@@ -1780,7 +1782,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             localReader.close();
                         } catch (IOException localIOException1) {
                         }
-                    case -4:
+                    case LONGVARBINARY:
                         InputStream localInputStream1 = paramResultSet.getBinaryStream(m);
                         if (localInputStream1 == null)
                             break;
@@ -1791,7 +1793,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             localInputStream1.close();
                         } catch (IOException localIOException2) {
                         }
-                    case 2005:
+                    case CLOB:
                         Clob localClob = paramResultSet.getClob(m);
                         if (localClob == null)
                             break;
@@ -1805,7 +1807,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((Reader) localObject1).close();
                         } catch (IOException localIOException3) {
                         }
-                    case 2004:
+                    case BLOB:
                         localObject1 = paramResultSet.getBlob(m);
                         if (localObject1 == null)
                             break;
@@ -1819,8 +1821,8 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((InputStream) localObject2).close();
                         } catch (IOException localIOException4) {
                         }
-                    case 1:
-                    case 12:
+                    case CHAR:
+                    case VARCHAR:
                         localObject2 = paramResultSet.getCharacterStream(m);
                         if (localObject2 == null)
                             break;
@@ -1834,8 +1836,8 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((Reader) localObject2).close();
                         } catch (IOException localIOException5) {
                         }
-                    case -3:
-                    case -2:
+                    case VARBINARY:
+                    case BINARY:
                         InputStream localInputStream2 = paramResultSet.getAsciiStream(m);
                         if (localInputStream2 == null)
                             break;
@@ -1849,32 +1851,32 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             localInputStream2.close();
                         } catch (IOException localIOException6) {
                         }
-                    case 91:
+                    case DATE:
                         Date localDate = paramResultSet.getDate(m);
                         if (localDate == null)
                             break;
                         paramBufferedWriter.write(localSimpleDateFormat1.format(localDate));
                         break;
-                    case 92:
+                    case TIME:
                         Time localTime = paramResultSet.getTime(m);
                         if (localTime == null)
                             break;
                         paramBufferedWriter.write(localSimpleDateFormat2.format(localTime));
                         break;
-                    case 93:
+                    case TIMESTAMP:
                         Timestamp localTimestamp = paramResultSet.getTimestamp(m);
                         if (localTimestamp == null)
                             break;
                         paramBufferedWriter.write(localSimpleDateFormat3.format(localTimestamp));
                         break;
-                    case 0:
-                    case 70:
-                    case 1111:
-                    case 2000:
-                    case 2001:
-                    case 2002:
-                    case 2003:
-                    case 2006:
+                    case NULL:
+                    case DATALINK:
+                    case OTHER:
+                    case JAVA_OBJECT:
+                    case DISTINCT:
+                    case STRUCT:
+                    case ARRAY:
+                    case REF:
                         break;
                     default:
                         String str2 = paramResultSet.getString(m);
@@ -1938,7 +1940,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                 Object localObject3;
                 Object localObject4;
                 switch (rowCache.getColumnType(j)) {
-                    case -1:
+                    case LONGVARCHAR:
                         localObject2 = rs.getCharacterStream(j);
                         if (localObject2 == null)
                             break;
@@ -1949,7 +1951,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((Reader) localObject2).close();
                         } catch (IOException localIOException1) {
                         }
-                    case -4:
+                    case LONGVARBINARY:
                         InputStream localInputStream1 = rs.getBinaryStream(j);
                         if (localInputStream1 == null)
                             break;
@@ -1960,7 +1962,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             localInputStream1.close();
                         } catch (IOException localIOException2) {
                         }
-                    case 2005:
+                    case CLOB:
                         Clob localClob = rs.getClob(j);
                         if (localClob == null)
                             break;
@@ -1974,7 +1976,7 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((Reader) localObject3).close();
                         } catch (IOException localIOException3) {
                         }
-                    case 2004:
+                    case BLOB:
                         localObject3 = rs.getBlob(j);
                         if (localObject3 == null)
                             break;
@@ -1988,8 +1990,8 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((InputStream) localObject4).close();
                         } catch (IOException localIOException4) {
                         }
-                    case 1:
-                    case 12:
+                    case CHAR:
+                    case VARCHAR:
                         localObject4 = rs.getCharacterStream(j);
                         if (localObject4 == null)
                             break;
@@ -2003,8 +2005,8 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             ((Reader) localObject4).close();
                         } catch (IOException localIOException5) {
                         }
-                    case -3:
-                    case -2:
+                    case VARBINARY:
+                    case BINARY:
                         InputStream localInputStream2 = rs.getAsciiStream(j);
                         if (localInputStream2 == null)
                             break;
@@ -2018,41 +2020,36 @@ public class SybaseSQLExecutor extends DefaultSQLExecutor {
                             localInputStream2.close();
                         } catch (IOException localIOException6) {
                         }
-                    case 91:
+                    case DATE:
                         localObject1 = rs.getDate(j);
                         break;
-                    case 92:
+                    case TIME:
                         localObject1 = rs.getTime(j);
                         break;
-                    case -102:
-                    case -101:
-                    case 93:
+                    case TIMESTAMP:
                         localObject1 = rs.getTimestamp(j);
                         break;
-                    case -7:
-                    case -6:
-                    case -5:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 16:
+                    case BIT:
+                    case TINYINT:
+                    case BIGINT:
+                    case NUMERIC:
+                    case DECIMAL:
+                    case INTEGER:
+                    case SMALLINT:
+                    case FLOAT:
+                    case REAL:
+                    case DOUBLE:
+                    case BOOLEAN:
                         localObject1 = rs.getObject(j);
                         break;
-                    case -14:
-                    case -13:
-                    case -10:
-                    case 0:
-                    case 70:
-                    case 1111:
-                    case 2000:
-                    case 2001:
-                    case 2002:
-                    case 2003:
-                    case 2006:
+                    case NULL:
+                    case DATALINK:
+                    case OTHER:
+                    case JAVA_OBJECT:
+                    case DISTINCT:
+                    case STRUCT:
+                    case ARRAY:
+                    case REF:
                         localObject1 = "N/A";
                         break;
                     default:

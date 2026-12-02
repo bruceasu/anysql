@@ -1,4 +1,4 @@
-package com.asql.core.util;
+package com.asql.core;
 
 import java.util.Properties;
 
@@ -22,8 +22,8 @@ public final class JavaVm
     OS_VERSION = localProperties.getProperty("os.version");
     FILE_SEPERATOR = localProperties.getProperty("file.separator");
     ENCODING = localProperties.getProperty("file.encoding");
-    MAIN_VERSION = Integer.parseInt(VERSION.substring(0, 1));
-    MINOR_VERSION = Integer.parseInt(VERSION.substring(2, 3));
+    MAIN_VERSION = Runtime.version().feature();
+    MINOR_VERSION = Runtime.version().interim();
     JAVA_HOME = localProperties.getProperty("java.home");
   }
 

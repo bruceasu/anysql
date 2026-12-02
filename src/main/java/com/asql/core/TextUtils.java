@@ -1,4 +1,4 @@
-package com.asql.core.util;
+package com.asql.core;
 
 import java.io.BufferedReader;
 import java.io.IOException;

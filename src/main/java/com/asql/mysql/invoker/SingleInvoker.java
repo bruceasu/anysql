@@ -6,9 +6,9 @@ import static com.asql.mysql.MySqlCMDType.ASQL_SINGLE_AUTOT;
 import static com.asql.mysql.MySqlCMDType.ASQL_SINGLE_AUTOTRACE;
 
 import com.asql.core.*;
-import com.asql.core.log.CommandLog;
-import com.asql.core.log.OutputCommandLog;
-import com.asql.core.util.TextUtils;
+import com.asql.core.CommandLog;
+import com.asql.core.OutputCommandLog;
+import com.asql.core.TextUtils;
 import com.asql.mysql.MySqlSQLExecutor;
 import java.io.FileOutputStream;
 import java.io.FileReader;

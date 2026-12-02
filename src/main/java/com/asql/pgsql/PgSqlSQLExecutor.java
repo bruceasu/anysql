@@ -1,12 +1,9 @@
 package com.asql.pgsql;
 
-import static com.asql.core.CMDType.*;
-
 import com.asql.core.*;
 import com.asql.core.io.CommandReader;
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.TextUtils;
 import com.asql.pgsql.invoker.*;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -16,19 +13,21 @@ import java.util.Hashtable;
 import java.util.Map;
 import java.util.Properties;
 
+import static com.asql.core.CMDType.*;
+import static java.sql.Types.*;
+
 public class PgSqlSQLExecutor extends DefaultSQLExecutor {
 
-    public Command        lastcommand     = null;
-    public String         autotraceType   = "OFF";
-    public String         autotraceName   = "ALL";
-    public SQLStatement[] descSqls        = new SQLStatement[10];
-    public SQLStatement[] traceSqls       = new SQLStatement[9];
-    public Hashtable      hashtable       = new Hashtable();
-    public int            scanLimit       = 4096;
-    public String         lastObjectType  = null;
-    public String         lastObjectOwner = null;
-    public String         lastObjectName  = null;
-    public DBRowCache     loadBuffer      = new SimpleDBRowCache();
+    public Command lastcommand = null;
+    public String autotraceType = "OFF";
+    public String autotraceName = "ALL";
+    public SQLStatement[] traceSqls = new SQLStatement[9];
+    public Hashtable hashtable = new Hashtable();
+    public int scanLimit = 4096;
+    public String lastObjectType = null;
+    public String lastObjectOwner = null;
+    public String lastObjectName = null;
+    public DBRowCache loadBuffer = new SimpleDBRowCache();
 
     Map<Integer, ModuleInvoker> invokers = new Hashtable<>();
 
@@ -67,12 +66,16 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
             case SQL_DML:
             case SQL_DDL:
             case SQL_BLOCK:
-                if (checkNotConnected()) { return true; }
+                if (checkNotConnected()) {
+                    return true;
+                }
                 invokers.get(SQL_QUERY).invoke(cmd);
                 lastcommand = cmd;
                 break;
             case SQL_SCRIPT:
-                if (checkNotConnected()) { return true; }
+                if (checkNotConnected()) {
+                    return true;
+                }
                 invokers.get(SQL_SCRIPT).invoke(cmd);
                 lastcommand = cmd;
                 break;
@@ -80,11 +83,15 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
                 execute(lastcommand);
                 break;
             case SQL_CALL:
-                if (checkNotConnected()) { return true; }
+                if (checkNotConnected()) {
+                    return true;
+                }
                 invokers.get(SQL_CALL).invoke(cmd);
                 break;
             case ASQL_SQL_FILE:
-                if (checkNotConnected()) { return true; }
+                if (checkNotConnected()) {
+                    return true;
+                }
                 boolean x = invokers.get(ASQL_SQL_FILE).invoke(cmd);
                 if (!x) {
                     return x;
@@ -95,7 +102,9 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
                 break;
             case ASQL_DB_COMMAND:
                 Boolean x1 = invokers.get(ASQL_DB_COMMAND).invoke(cmd);
-                if (x1 != null) { return x1; }
+                if (x1 != null) {
+                    return x1;
+                }
                 break;
             case ASQL_SINGLE:
                 invokers.get(ASQL_SINGLE).invoke(cmd);
@@ -133,22 +142,24 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
 
     @Override
     public String getLastCommand() {
-        if (lastcommand == null) { return null; }
+        if (lastcommand == null) {
+            return null;
+        }
         return lastcommand.command;
     }
 
     @Override
     public int fetch(ResultSet rs, DBRowCache rowCache)
-    throws SQLException {
+            throws SQLException {
         return fetch(rs, rowCache, 100);
     }
 
     @Override
     public int fetch(ResultSet rs, DBRowCache rowCache, int size)
-    throws SQLException {
-        int    i            = 0;
-        int    j            = 0;
-        int    k            = 0;
+            throws SQLException {
+        int i = 0;
+        int j = 0;
+        int k = 0;
         byte[] arrayOfByte1 = new byte[8192];
         char[] arrayOfChar1 = new char[4096];
         byte[] arrayOfByte2 = new byte[65536];
@@ -161,20 +172,26 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
                     if (rowCache.findColumn(columnName) == 0) {
                         rowCache.addColumn(columnName, metaData.getColumnType(i));
                     } else {
-                        for (j = 1; rowCache.findColumn(columnName + "_" + j) != 0; j++) { ; }
+                        for (j = 1; rowCache.findColumn(columnName + "_" + j) != 0; j++) {
+                            ;
+                        }
                         rowCache.addColumn(columnName + "_" + j, metaData.getColumnType(i));
                     }
                 } else {
-                    for (j = 1; rowCache.findColumn("NULL" + j) != 0; j++) { ; }
+                    for (j = 1; rowCache.findColumn("NULL" + j) != 0; j++) {
+                        ;
+                    }
                     rowCache.addColumn("NULL" + j, metaData.getColumnType(i));
                 }
             }
         }
-        if (rowCache.getColumnCount() == 0) { return 0; }
+        if (rowCache.getColumnCount() == 0) {
+            return 0;
+        }
         Object[] arrayOfObject;
-        Object   localObject2;
+        Object localObject2;
         for (i = rowCache.getRowCount(); (i < size) && (rs.next());
-                i = rowCache.appendRow(arrayOfObject)) {
+             i = rowCache.appendRow(arrayOfObject)) {
             arrayOfObject = new Object[rowCache.getColumnCount()];
 //            for (int kk = 1; kk <= rowCache.getColumnCount(); kk++) {
 //                System.out.println("paramDBRowCache.getColumnType(" + kk + ") = " + rowCache
@@ -186,115 +203,144 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
 //                System.out.println("paramDBRowCache.getColumnType(j) = " + paramDBRowCache.getColumnType(j));
 //                System.out.println("paramResultSet.getObject(j) = " + paramResultSet.getObject(j));
                 Object localObject1 = null;
-                int    m;
+                int m;
                 Object localObject3;
                 Object localObject4;
                 switch (rowCache.getColumnType(j)) {
-                    case -1:
+                    case LONGVARCHAR:
                         localObject2 = rs.getCharacterStream(j);
-                        if (localObject2 == null) { break; }
+                        if (localObject2 == null) {
+                            break;
+                        }
                         try {
                             m = ((Reader) localObject2).read(arrayOfChar2);
-                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar2, 0, m); }
+                            if (m > 0) {
+                                localObject1 = String.valueOf(arrayOfChar2, 0, m);
+                            }
                             ((Reader) localObject2).close();
                         } catch (IOException localIOException1) {
                         }
-                    case -4:
+                    case LONGVARBINARY:
                         InputStream localInputStream1 = rs.getBinaryStream(j);
-                        if (localInputStream1 == null) { break; }
+                        if (localInputStream1 == null) {
+                            break;
+                        }
                         try {
                             m = localInputStream1.read(arrayOfByte2);
-                            if (m > 0) { localObject1 = new String(arrayOfByte2, 0, m); }
+                            if (m > 0) {
+                                localObject1 = new String(arrayOfByte2, 0, m);
+                            }
                             localInputStream1.close();
                         } catch (IOException localIOException2) {
                         }
-                    case 2005:
+                    case CLOB:
                         Clob localClob = rs.getClob(j);
-                        if (localClob == null) { break; }
+                        if (localClob == null) {
+                            break;
+                        }
                         localObject3 = localClob.getCharacterStream();
-                        if (localObject3 == null) { break; }
+                        if (localObject3 == null) {
+                            break;
+                        }
                         try {
                             m = ((Reader) localObject3).read(arrayOfChar2);
-                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar2, 0, m); }
+                            if (m > 0) {
+                                localObject1 = String.valueOf(arrayOfChar2, 0, m);
+                            }
                             ((Reader) localObject3).close();
                         } catch (IOException localIOException3) {
                         }
-                    case 2004:
+                    case BLOB:
                         localObject3 = rs.getBlob(j);
-                        if (localObject3 == null) { break; }
+                        if (localObject3 == null) {
+                            break;
+                        }
                         localObject4 = ((Blob) localObject3).getBinaryStream();
-                        if (localObject4 == null) { break; }
+                        if (localObject4 == null) {
+                            break;
+                        }
                         try {
                             m = ((InputStream) localObject4).read(arrayOfByte2);
-                            if (m > 0) { localObject1 = new String(arrayOfByte2, 0, m); }
+                            if (m > 0) {
+                                localObject1 = new String(arrayOfByte2, 0, m);
+                            }
                             ((InputStream) localObject4).close();
                         } catch (IOException localIOException4) {
                         }
-                    case 1:
-                    case 12:
+                    case CHAR:
+                    case VARCHAR:
                         localObject4 = rs.getCharacterStream(j);
-                        if (localObject4 == null) { break; }
+                        if (localObject4 == null) {
+                            break;
+                        }
                         try {
                             m = ((Reader) localObject4).read(arrayOfChar1);
                             if (rowCache.getColumnType(j) == 1) {
-                                while ((m > 0) && (arrayOfChar1[(m - 1)] == ' ')) { m--; }
+                                while ((m > 0) && (arrayOfChar1[(m - 1)] == ' ')) {
+                                    m--;
+                                }
                             }
-                            if (m > 0) { localObject1 = String.valueOf(arrayOfChar1, 0, m); }
+                            if (m > 0) {
+                                localObject1 = String.valueOf(arrayOfChar1, 0, m);
+                            }
                             ((Reader) localObject4).close();
                         } catch (IOException localIOException5) {
                         }
-                    case -3:
-                    case -2:
+                    case VARBINARY:
+                    case BINARY:
                         InputStream localInputStream2 = rs.getAsciiStream(j);
-                        if (localInputStream2 == null) { break; }
+                        if (localInputStream2 == null) {
+                            break;
+                        }
                         try {
                             m = localInputStream2.read(arrayOfByte1);
                             if (rowCache.getColumnType(j) == -2) {
-                                while ((m > 0) && (arrayOfByte1[(m - 1)] == 32)) { m--; }
+                                while ((m > 0) && (arrayOfByte1[(m - 1)] == 32)) {
+                                    m--;
+                                }
                             }
-                            if (m > 0) { localObject1 = new String(arrayOfByte1, 0, m); }
+                            if (m > 0) {
+                                localObject1 = new String(arrayOfByte1, 0, m);
+                            }
                             localInputStream2.close();
                         } catch (IOException localIOException6) {
                         }
-                    case 91:
+                    case DATE:
                         try {
                             localObject1 = rs.getTimestamp(j);
-                        } catch (Throwable e) {}
+                        } catch (Throwable e) {
+                        }
                         break;
-                    case 92:
+                    case TIME:
                         try {
                             localObject1 = rs.getTime(j);
-                        } catch (Throwable e) {}
+                        } catch (Throwable e) {
+                        }
                         break;
-                    case -102:
-                    case -101:
-                    case 93:
+                    case TIMESTAMP:
                         localObject1 = rs.getTimestamp(j);
                         break;
-                    case -7:
-                    case -6:
-                    case -5:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 16:
+                    case BIT:
+                    case TINYINT:
+                    case BIGINT:
+                    case NUMERIC:
+                    case DECIMAL:
+                    case INTEGER:
+                    case SMALLINT:
+                    case FLOAT:
+                    case REAL:
+                    case DOUBLE:
+                    case BOOLEAN:
                         localObject1 = rs.getObject(j);
                         break;
-                    case -14:
-                    case -13:
-                    case -10:
-                    case 0:
-                    case 70:
-                    case 1111:
-                    case 2000:
-                    case 2001:
-                    case 2002:
-                    case 2003:
-                    case 2006:
+                    case NULL:
+                    case DATALINK:
+                    case OTHER:
+                    case JAVA_OBJECT:
+                    case DISTINCT:
+                    case STRUCT:
+                    case ARRAY:
+                    case REF:
                         localObject1 = "N/A";
                         break;
                     default:
@@ -309,23 +355,27 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
 
     public void closeQuietly(AutoCloseable closeable) {
         try {
-            if (closeable != null) { closeable.close(); }
+            if (closeable != null) {
+                closeable.close();
+            }
         } catch (Throwable ignore) {
         }
     }
 
     public void getObjectFromCommand(String paramString) {
         String[] arrayOfString = TextUtils.toStringArray(TextUtils.getWords(paramString));
-        int      i             = 0;
-        lastObjectType  = null;
+        int i = 0;
+        lastObjectType = null;
         lastObjectOwner = null;
-        lastObjectName  = null;
+        lastObjectName = null;
         while ((arrayOfString[i].equalsIgnoreCase("ALTER"))
                 || (arrayOfString[i].equalsIgnoreCase("CREATE"))
                 || (arrayOfString[i].equalsIgnoreCase("OR"))
                 || (arrayOfString[i].equalsIgnoreCase("REPLACE"))
                 || (arrayOfString[i].equalsIgnoreCase("PUBLIC"))
-                || (arrayOfString[i].equalsIgnoreCase("DROP"))) { i++; }
+                || (arrayOfString[i].equalsIgnoreCase("DROP"))) {
+            i++;
+        }
         if ((i < arrayOfString.length) && (i > 0)) {
             if ((arrayOfString[i].equalsIgnoreCase("PACKAGE"))
                     || (arrayOfString[i].equalsIgnoreCase("TYPE"))) {
@@ -346,11 +396,13 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
         if ((i < arrayOfString.length) && (i > 0)) {
             String str = arrayOfString[i].toUpperCase();
             i = str.indexOf("(");
-            if (i > 0) { str = str.substring(0, i); }
+            if (i > 0) {
+                str = str.substring(0, i);
+            }
             i = str.indexOf(".");
             if (i > 0) {
                 lastObjectOwner = str.substring(0, i);
-                lastObjectName  = str.substring(i + 1);
+                lastObjectName = str.substring(i + 1);
             } else {
                 lastObjectName = str;
             }
@@ -373,7 +425,9 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
         DBRowCache rowCache = null;
         if ((!"OFF".equalsIgnoreCase(autotraceType))
                 && (("ALL".equalsIgnoreCase(autotraceName))
-                || ("EVENT".equalsIgnoreCase(autotraceName)))) { rowCache = getSessionWait(); }
+                || ("EVENT".equalsIgnoreCase(autotraceName)))) {
+            rowCache = getSessionWait();
+        }
         return rowCache;
     }
 
@@ -388,22 +442,28 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
     }
 
     public void printSessionWaits(DBRowCache rowCache1, DBRowCache rowCache2) {
-        if ((rowCache1 == null) || (rowCache2 == null)) { return; }
-        if (rowCache1.getRowCount() == 0) { return; }
+        if ((rowCache1 == null) || (rowCache2 == null)) {
+            return;
+        }
+        if (rowCache1.getRowCount() == 0) {
+            return;
+        }
         if (rowCache1.getRowCount() == rowCache2.getRowCount()) {
             out.println();
             out.println("Waiting Event");
             out.println("  Waits     Time  Event");
             out.println("-----------------------------------------------------");
             for (int i = 1; i <= rowCache1.getRowCount(); i++) {
-                String     str = rowCache1.getString(i, 1);
+                String str = rowCache1.getString(i, 1);
                 BigInteger bi1 = new BigInteger(rowCache1.getItem(i, 2).toString());
                 BigInteger bi3 = new BigInteger(rowCache1.getItem(i, 3).toString());
                 BigInteger bi2 = new BigInteger(rowCache2.getItem(i, 2).toString());
                 BigInteger bi4 = new BigInteger(rowCache2.getItem(i, 3).toString());
                 BigInteger bi5 = bi2.add(bi1.negate());
                 BigInteger bi6 = bi4.add(bi3.negate());
-                if ((bi6.longValue() <= 0L) || (!str.equals(rowCache2.getItem(i, 1)))) { continue; }
+                if ((bi6.longValue() <= 0L) || (!str.equals(rowCache2.getItem(i, 1)))) {
+                    continue;
+                }
                 out.print(rpad(bi5.longValue() + " ", 8));
                 out.print(rpad(bi6.longValue() + "  ", 10));
                 out.println((String) rowCache1.getItem(i, 1));
@@ -428,7 +488,9 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
         if ((!"OFF".equalsIgnoreCase(autotraceType))
                 && (("ALL".equalsIgnoreCase(autotraceName))
                 || ("STATISTICS".equalsIgnoreCase(autotraceName))
-                || ("STATS".equalsIgnoreCase(autotraceName)))) { rowCache = getSessionStats(); }
+                || ("STATS".equalsIgnoreCase(autotraceName)))) {
+            rowCache = getSessionStats();
+        }
         return rowCache;
     }
 
@@ -444,27 +506,33 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
     }
 
     public void printSessionStats(DBRowCache rowCache1, DBRowCache rowCache2) {
-        if ((rowCache1 == null) || (rowCache2 == null)) { return; }
-        if (rowCache1.getRowCount() == 0) { return; }
+        if ((rowCache1 == null) || (rowCache2 == null)) {
+            return;
+        }
+        if (rowCache1.getRowCount() == 0) {
+            return;
+        }
         if (rowCache1.getRowCount() == rowCache2.getRowCount()) {
             out.println();
             out.println("Statistics");
             out.println("---------------------------------------------------");
             for (int i = 1; i <= rowCache1.getRowCount(); i++) {
-                Object     localObject1 = rowCache1.getItem(i, 1);
-                Object     localObject2 = rowCache2.getItem(i, 1);
-                BigInteger bi1          = new BigInteger(rowCache1.getItem(i, 2).toString());
-                BigInteger bi2          = new BigInteger(rowCache2.getItem(i, 2).toString());
-                BigInteger bi3          = bi2.add(bi1.negate());
-                if ((bi3.longValue() <= 0L) || (!localObject1.equals(localObject2))) { continue; }
+                Object localObject1 = rowCache1.getItem(i, 1);
+                Object localObject2 = rowCache2.getItem(i, 1);
+                BigInteger bi1 = new BigInteger(rowCache1.getItem(i, 2).toString());
+                BigInteger bi2 = new BigInteger(rowCache2.getItem(i, 2).toString());
+                BigInteger bi3 = bi2.add(bi1.negate());
+                if ((bi3.longValue() <= 0L) || (!localObject1.equals(localObject2))) {
+                    continue;
+                }
                 if (bi3.longValue() > 10000000L) {
                     out.println(
                             rpad(new StringBuilder().append(" ").append(bi3.longValue() / 1000000L)
-                                                    .append("M").toString(), 12) + "  " + hashtable
+                                    .append("M").toString(), 12) + "  " + hashtable
                                     .get(localObject1).toString());
                 } else if (bi3.longValue() > 10000L) {
                     out.println(rpad(new StringBuilder().append(" ").append(bi3.longValue() / 1000L)
-                                                        .append("K").toString(), 12) + "  "
+                            .append("K").toString(), 12) + "  "
                             + hashtable.get(localObject1).toString());
                 } else {
                     out.println(
@@ -486,34 +554,13 @@ public class PgSqlSQLExecutor extends DefaultSQLExecutor {
         return localDBRowCache;
     }
 
-    public final DBRowCache getExplainPlan(String paramString) {
-        DBRowCache   rowCache  = null;
-        String       str       = "P" + Math.random();
-        SQLStatement statement = null;
+    public final DBRowCache getExplainPlan(String sql) {
         try {
-            sysVariable.add("PLAN_STMT_ID", 12);
-            sysVariable.setValue("PLAN_STMT_ID", str);
-            if (traceSqls[6] != null) {
-                traceSqls[6].bind(sysVariable);
-                traceSqls[6].stmt.execute();
-            }
-            statement = prepareScript(database,
-                    "EXPLAIN PLAN SET STATEMENT_ID='" + str + "' FOR " + paramString, sysVariable);
-            statement.stmt.execute();
-            if (traceSqls[7] != null) {
-                rowCache = executeQuery(traceSqls[7], sysVariable, 1000);
-            }
-            if (traceSqls[6] != null) {
-                traceSqls[6].bind(sysVariable);
-                traceSqls[6].stmt.execute();
-            }
-            sysVariable.remove("PLAN_STMT_ID");
-        } catch (SQLException localSQLException1) {
-            out.print(localSQLException1);
-        } finally {
-            closeQuietly(statement);
+            return executeQuery("EXPLAIN " + sql, sysVariable, 1000);
+        } catch (SQLException e) {
+            out.print(e);
+            return null;
         }
-        return rowCache;
     }
 
     public void printExplain(Command paramCommand) {

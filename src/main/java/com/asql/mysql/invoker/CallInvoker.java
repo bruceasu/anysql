@@ -1,7 +1,7 @@
 package com.asql.mysql.invoker;
 
 import com.asql.core.*;
-import com.asql.core.log.CommandLog;
+import com.asql.core.CommandLog;
 import com.asql.mysql.MySqlSQLExecutor;
 
 /**

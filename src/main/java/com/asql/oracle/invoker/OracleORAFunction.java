@@ -23,8 +23,8 @@
 
 package com.asql.oracle.invoker;
 
-import com.asql.core.log.CommandLog;
-import com.asql.core.util.JavaVm;
+import com.asql.core.CommandLog;
+import com.asql.core.JavaVm;
 import java.io.FileReader;
 import java.io.IOException;
 

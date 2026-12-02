@@ -1,6 +1,5 @@
 package com.asql.core;
 
-import com.asql.core.util.TextUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintStream;

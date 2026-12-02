@@ -1,6 +1,6 @@
 package com.asql.core.io;
 
-import com.asql.core.util.JavaVm;
+import com.asql.core.JavaVm;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;

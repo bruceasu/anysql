@@ -1,19 +1,14 @@
 package com.asql.core;
 
-import com.asql.core.util.JavaVm;
-import com.asql.core.util.TextUtils;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
 
 public final class DBConnection {
-
-    public static final String[] DBTYPE   = {"ORACLE", "ORAOCI", "SYBASE", "DB2APP", "DB2NET",
-            "INFX", "MSSQL", "DDORA", "DDSYB", "DDDB2", "DDMSSQL",
-            "DDINFX", "MYSQL", "PGSQL", "SAPDB", "NCR", "AS400",
-            "ODBC", "JTDSMSSQL", "JTDSSYB"};
     public static final String[] DBDRIVER = {
             "oracle.jdbc.driver.OracleDriver",
             "oracle.jdbc.driver.OracleDriver",
@@ -36,24 +31,29 @@ public final class DBConnection {
             "sun.jdbc.odbc.JdbcOdbcDriver",
             "net.sourceforge.jtds.jdbc.Driver",
             "net.sourceforge.jtds.jdbc.Driver"};
-    public static final String[] DBURL    = {
-            "jdbc:oracle:thin:",
-            "jdbc:oracle:oci8:",
-            "jdbc:sybase:Tds:",
-            "jdbc:db2:",
-            "jdbc:db2://",
-            "jdbc:informix-sqli://",
-            "jdbc:sqlserver://",
-            "jdbc:datadirect:oracle://",
-            "jdbc:datadirect:sybase://",
-            "jdbc:datadirect:db2://",
-            "jdbc:datadirect:sqlserver://",
-            "jdbc:datadirect:infomix://",
-            "jdbc:mysql://",
-            "jdbc:postgresql://",
-            "jdbc:sapdb://",
-            "jdbc:teradata://", "jdbc:as400://", "jdbc:odbc:",
-            "jdbc:jtds:sqlserver://", "jdbc:jtds:sybase://"};
+
+    public static final Map<String, String> DBURL = new HashMap<String, String>() {{
+        put("ORACLE", "jdbc:oracle:thin:");
+        put("ORAOCI", "jdbc:oracle:oci8:");
+        put("SYBASE", "jdbc:sybase:Tds:");
+        put("DB2APP", "jdbc:db2:");
+        put("DB2NET", "jdbc:db2://");
+        put("INFX", "jdbc:informix-sqli://");
+        put("MSSQL", "jdbc:sqlserver://");
+        put("DDORA", "jdbc:datadirect:oracle://");
+        put("DDSYB", "jdbc:datadirect:sybase://");
+        put("DDDB2", "jdbc:datadirect:db2://");
+        put("DDMSSQL", "jdbc:datadirect:sqlserver://");
+        put("DDINFX", "jdbc:datadirect:infomix://");
+        put("MYSQL", "jdbc:mysql://");
+        put("PGSQL", "jdbc:postgresql://");
+        put("SAPDB", "jdbc:sapdb://");
+        put("NCR", "jdbc:teradata://");
+        put("AS400", "jdbc:as400://");
+        put("ODBC", "jdbc:odbc:");
+        put("JTDSMSSQL", "jdbc:jtds:sqlserver://");
+        put("JTDSSYB", "jdbc:jtds:sybase://");
+    }};
 
     public static final Properties getProperties(String db) {
         return getProperties(db, null, null);
@@ -61,8 +61,7 @@ public final class DBConnection {
 
     public static final Properties getProperties(String db, String user, String password) {
         Properties localProperties = new Properties();
-        int        i               = TextUtils.indexOf(DBTYPE, db);
-        if ((db == null) || (i == -1)) {
+        if ((db == null)) {
             return localProperties;
         }
         if (user != null) {
@@ -71,21 +70,21 @@ public final class DBConnection {
         if (password != null) {
             localProperties.setProperty("password", password);
         }
-        switch (i) {
-            case 6:
+        switch (db) {
+            case "MSSQL":
                 localProperties.setProperty("SelectMethod", "Cursor");
                 break;
-            case 7:
-            case 9:
-            case 11:
+            case "DDORA":
+            case "DDDB2":
+            case "DDINFX":
                 localProperties.setProperty("BatchPerformanceWorkaround", "true");
                 break;
-            case 8:
-            case 10:
+            case "DDSYB":
+            case "DDMSSQL":
                 localProperties.setProperty("SelectMethod", "Cursor");
                 localProperties.setProperty("BatchPerformanceWorkaround", "true");
                 break;
-            case 12:
+            case "MYSQL":
                 localProperties.setProperty("useUnicode", "true");
         }
         return localProperties;
@@ -99,22 +98,11 @@ public final class DBConnection {
                                                  String url,
                                                  String user,
                                                  String password) throws SQLException {
-        Properties properties = getProperties(db);
-        int        i          = TextUtils.indexOf(DBTYPE, db);
-        if (user != null) {
-            properties.setProperty("user", user);
-        }
-        if (password != null) {
-            properties.setProperty("password", password);
-        }
-        if ((url == null) || (db == null) || (i == -1)) {
-            return null;
-        }
-        return DriverManager.getConnection(DBURL[i] + url, properties);
+        return getConnection(db, url, user, password, getProperties(db));
     }
 
     public static final Connection getConnection(String db, String url, Properties properties)
-    throws SQLException {
+            throws SQLException {
         return getConnection(db, url, null, null, properties);
     }
 
@@ -123,17 +111,17 @@ public final class DBConnection {
                                                  String user,
                                                  String password,
                                                  Properties properties) throws SQLException {
-        int i = TextUtils.indexOf(DBTYPE, db);
         if (user != null) {
             properties.setProperty("user", user);
         }
         if (password != null) {
             properties.setProperty("password", password);
         }
-        if ((url == null) || (db == null) || (i == -1)) {
+        String prefix = DBURL.get(db);
+        if (url == null || prefix == null) {
             return null;
         }
-        return DriverManager.getConnection(DBURL[i] + url, properties);
+        return DriverManager.getConnection(prefix + url, properties);
     }
 
     public static final void setEncoding(String paramString) {
